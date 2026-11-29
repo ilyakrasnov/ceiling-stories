@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תקרת סיפורים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap">
+<style>
+  :root {
+    --bg: #000;
+    --ink: #f3e4c4;
+    --dim: #8f846f;
+    --accent: #ffcf6e;
+    --good: #8fd694;
+    --bad: #e08a7a;
+    --tile: #15110b;
+    --line: #3a3022;
+    --scale: 1;
+    --bright: 1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); }
+  body {
+    color: var(--ink);
+    font-family: 'Varela Round', 'Noto Sans Hebrew', Arial, sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.idle, body.idle * { cursor: none !important; }
+  #app { height: 100vh; opacity: var(--bright); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .nikud { font-family: 'Noto Sans Hebrew', 'Arial Hebrew', Arial, sans-serif; }
+
+  /* corner buttons */
+  .corner {
+    position: fixed; top: 2vh; left: 2vh; z-index: 5;
+    background: none; border: 0; font-size: 5vh; opacity: .45; padding: 1vh;
+  }
+  .corner:hover { opacity: .9; }
+  .corner.second { left: 10vh; }
+
+  /* menus */
+  .menu { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh; padding: 0 4vw; }
+  .menu h1 { margin: 0; font-size: 7vh; font-weight: normal; color: var(--accent); }
+  .tiles { display: flex; gap: 4vw; flex-wrap: wrap; justify-content: center; }
+  .tile-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.5vh; }
+  .tile {
+    width: 26vw; max-width: 340px; min-width: 200px; padding: 4vh 2vw;
+    background: var(--tile); border: 2px solid var(--line); border-radius: 3vh;
+    display: flex; flex-direction: column; align-items: center; gap: 2vh;
+  }
+  .tile:hover, .tile:focus-visible { border-color: var(--accent); outline: none; }
+  .tile .emo { font-size: 14vh; line-height: 1; }
+  .tile .lbl { font-size: 4.6vh; }
+  .tile .sub { font-size: 3vh; color: var(--dim); }
+  .tiles.many .tile { width: 20vw; padding: 3vh 1.5vw; }
+  .tiles.many .tile .emo { font-size: 11vh; }
+  .tiles.many .tile .lbl { font-size: 3.8vh; }
+  .small-btn { background: none; border: 0; color: var(--dim); font-size: 3vh; }
+  .small-btn:hover { color: var(--ink); }
+
+  /* reader */
+  .reader { height: 100%; display: flex; align-items: center; justify-content: center; }
+  .page { display: flex; flex-direction: column; align-items: center; gap: 3vh; max-width: 88vw; text-align: center; }
+  .pic { font-size: calc(20vh * var(--scale)); line-height: 1; }
+  .page-text { font-size: calc(6.2vh * var(--scale)); line-height: 1.75; text-wrap: balance; }
+  .chapter .ch-num { font-size: calc(5vh * var(--scale)); color: var(--dim); }
+  .chapter .ch-title { font-size: calc(9vh * var(--scale)); color: var(--accent); }
+  .choices { display: flex; gap: 3vw; flex-wrap: wrap; justify-content: center; margin-top: 2vh; }
+  .choice {
+    font-size: calc(5vh * var(--scale)); padding: 2vh 3vw; border-radius: 2vh;
+    background: var(--tile); border: 2px solid var(--accent);
+  }
+  .choice:hover { background: #2a2113; }
+  .progress { position: fixed; bottom: 0; right: 0; left: 0; height: .8vh; background: #111; }
+  .progress div { height: 100%; background: var(--line); margin-right: 0; }
+  .fade { animation: fade .35s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(1vh); } to { opacity: 1; transform: none; } }
+  .wiggle { animation: wiggle .4s; }
+  @keyframes wiggle { 25% { transform: translateX(-1vw); } 75% { transform: translateX(1vw); } }
+
+  /* letters */
+  .big-letter { font-size: calc(45vh * var(--scale)); line-height: 1; color: var(--accent); }
+  .letter-name { font-size: calc(7vh * var(--scale)); color: var(--dim); }
+  .word { font-size: calc(12vh * var(--scale)); }
+  .word .first { color: var(--accent); }
+
+  /* games */
+  .prompt { font-size: calc(6vh * var(--scale)); color: var(--dim); }
+  .prompt b { font-weight: normal; color: var(--accent); font-size: calc(10vh * var(--scale)); }
+  .grid { display: grid; gap: 1vh 4vw; justify-content: center; }
+  .item {
+    font-size: calc(14vh * var(--scale)); line-height: 1; padding: 1.5vh 2vw;
+    background: none; border: 3px solid transparent; border-radius: 3vh;
+    transition: opacity .3s, transform .3s;
+  }
+  .item:hover { border-color: var(--line); }
+  .item.right { border-color: var(--good); transform: scale(1.15); }
+  .item.wrong { opacity: .2; }
+  .item.faded { opacity: .15; }
+
+  /* celebration */
+  .celebrate .pic { animation: pop .6s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  .burst { position: fixed; z-index: 9; font-size: 6vh; pointer-events: none; animation: fly 1.2s ease-out forwards; }
+  @keyframes fly { to { transform: translate(var(--dx), var(--dy)) scale(.5); opacity: 0; } }
+
+  /* night */
+  #sky { display: block; width: 100vw; height: 100vh; }
+  .night-hint { position: fixed; bottom: 4vh; right: 0; left: 0; text-align: center; font-size: 4vh; color: var(--dim); opacity: 0; transition: opacity .6s; }
+  .night-hint.show { opacity: .7; }
+
+  /* settings */
+  .modal { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.85); display: flex; align-items: center; justify-content: center; }
+  .sheet { background: var(--tile); border: 2px solid var(--line); border-radius: 2vh; padding: 4vh 4vw; width: min(90vw, 640px); max-height: 94vh; overflow: auto; display: flex; flex-direction: column; gap: 2.4vh; font-size: 3.6vh; }
+  .sheet h2 { margin: 0; font-weight: normal; color: var(--accent); }
+  .sheet p { margin: 0; color: var(--dim); font-size: 3vh; }
+  .sheet label { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
+  .sheet input[type=text], .sheet select { font: inherit; background: #000; color: var(--ink); border: 1px solid var(--line); border-radius: 1vh; padding: .6vh 1vw; width: 50%; }
+  .sheet input[type=range] { width: 50%; }
+  .sheet .save { align-self: center; padding: 1.5vh 4vw; border-radius: 1.5vh; background: var(--accent); color: #000; border: 0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
